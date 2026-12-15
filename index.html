@@ -409,7 +409,7 @@ const defs=[
  {name:'THE FRIENDLY FLOOR',hint:'That platform looks perfectly safe.',platforms:[[0,400,800,50],[300,330,180,18]],exit:[735,340],traps:[{type:'fall',x:300,y:330,w:180,h:18,trigger:275}],kind:'fall'},
  {name:'DON’T RUSH',hint:'The spikes are not the only danger.',platforms:[[0,400,800,50]],exit:[735,340],traps:[{type:'spikes',x:300,y:378,w:100,h:22},{type:'pop',x:500,y:0,w:22,h:0,trigger:460,height:55}],kind:'pop'},
  {name:'THE MOVING ROAD',hint:'Wait for the platform. Or is it waiting for you?',platforms:[[0,400,190,50],[570,400,230,50],[300,320,170,18]],exit:[735,340],traps:[{type:'move',x:300,y:320,w:170,h:18,base:320}],kind:'move'},
- {name:'LOOK UP',hint:'The floor is safe. Probably.',platforms:[[0,400,800,50]],exit:[735,340],traps:[{type:'ceiling',x:380,y:0,w:38,h:270,trigger:340}],kind:'ceiling'},
+ {name:'LOOK UP',hint:'The floor is safe. Probably.',platforms:[[0,400,800,50]],exit:[735,340],traps:[{type:'ceiling',x:380,y:0,w:38,h:295,trigger:340}],kind:'ceiling'},
  {name:'THE BAIT',hint:'A shiny coin! Surely nothing bad happens.',platforms:[[0,400,800,50]],exit:[735,340],traps:[{type:'coin',x:360,y:360,w:22,h:22}],kind:'coin'},
  {name:'NOT THAT WAY',hint:'The obvious route might not be the route.',platforms:[[0,400,800,50],[300,320,150,18],[510,270,120,18]],exit:[735,340],traps:[{type:'reverse',x:350,y:0,w:0,h:0}],kind:'reverse'},
  {name:'THE DISAPPEARING ACT',hint:'Keep moving. The ground has a short memory.',platforms:[[0,400,800,50]],exit:[735,340],traps:[{type:'vanish',x:200,y:400,w:115,h:50},{type:'vanish',x:430,y:400,w:115,h:50}],kind:'vanish'},
@@ -784,7 +784,9 @@ function update(dt){
  for(const [cx,cy] of L.cps)if(p.on&&p.x>=cx&&(!spawn||cx>spawn[0])){spawn=[cx,cy];toast('CHECKPOINT SAVED');sfx(660,.2)}
 
  for(const t of world.traps){
-  if(t.delay>0)continue;const k=t.type;let h=null;
+  const k=t.type;
+  if(t.delay>0&&k!=='ceiling')continue;
+  let h=null;
   if(k==='spikes')h={x:t.x+3,y:t.y+7,w:t.w-6,h:t.h-7};
   if(((k==='pop'||k==='ceiling'||k==='gate')&&t.active)||k==='chase'||k==='drop')h=t;
   if(k==='coin'&&t.used)h={x:t.x-18,y:(t.base??400)-20,w:58,h:20};
@@ -1081,7 +1083,7 @@ async function toggleFullscreenMode(){
  if(isFullActive()){
   try{
    if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen();
-   else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();
+   else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)await document.webkitExitFullscreen();
   }catch(_){}
   setFullUI(false);
   return;
